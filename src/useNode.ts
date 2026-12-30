@@ -17,6 +17,9 @@ export function useNode(url: string) {
   const run = useRef(0);
   const active = useRef(false);
   const blocked = useRef(new Set<string>()); // methods this RPC refuses
+  const genesisHash = useRef<string>(); // never changes, fetch once
+  const fails = useRef(0);
+  const waitUntil = useRef(0);
   const sample = useRef<{ count: number; at: number }>();
 
   const refresh = useCallback(async () => {
@@ -52,7 +55,7 @@ export function useNode(url: string) {
       get<{ numTransactions: number; samplePeriodSecs: number }[]>('getRecentPerformanceSamples', [1]),
       get<Record<string, string | number>>('getVersion'),
       get<{ identity: string }>('getIdentity'),
-      get<string>('getGenesisHash'),
+      genesisHash.current ?? get<string>('getGenesisHash'),
       get<Snapshot['validators']>('getVoteAccounts'),
     ]);
     // Without getEpochInfo, derive the same values from real slot and schedule data.
@@ -77,19 +80,24 @@ export function useNode(url: string) {
     active.current = false;
     if (id !== run.current) return; // endpoint changed mid-request
     setBusy(false);
+    genesisHash.current = genesis;
+    fails.current = reached ? 0 : fails.current + 1;
+    waitUntil.current = reached ? 0 : Date.now() + Math.min(60000, 10000 * fails.current);
     const p = perf?.[0];
-    setData({ online: reached, latency: latency && Math.round(latency), health, epoch, genesis, validators,
+    const next: Snapshot = { online: reached, latency: latency && Math.round(latency), health, epoch, genesis, validators,
       tps: p && p.samplePeriodSecs ? p.numTransactions / p.samplePeriodSecs : measured,
-      version: ver && String(ver['solana-core'] ?? Object.values(ver)[0]), identity: ident?.identity });
+      version: ver && String(ver['solana-core'] ?? Object.values(ver)[0]), identity: ident?.identity };
+    // While unreachable, keep the last real values; status shows Offline.
+    setData((prev) => reached || !prev ? next : { ...prev, online: false, health, latency: undefined });
     const entry: Log = { time: new Date().toLocaleTimeString(), ok: reached && !failed.length,
       text: !reached ? `Unreachable (${failed[0] ?? health})` : failed.length ? failed.join('; ') : `OK, ${Math.round(latency ?? 0)} ms, ${health}` };
     setLogs((l) => [entry, ...l].slice(0, 50));
   }, [url]);
 
   useEffect(() => {
-    run.current++; active.current = false; setData(undefined); setLogs([]); blocked.current.clear(); sample.current = undefined;
+    run.current++; active.current = false; setData(undefined); setLogs([]); blocked.current.clear(); genesisHash.current = undefined; fails.current = 0; waitUntil.current = 0; sample.current = undefined;
     refresh();
-    const t = setInterval(refresh, 5000);
+    const t = setInterval(() => { if (Date.now() >= waitUntil.current) refresh(); }, 5000);
     return () => clearInterval(t);
   }, [refresh]);
 

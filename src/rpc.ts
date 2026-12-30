@@ -10,7 +10,7 @@ export async function rpc<T>(url: string, method: string, params: unknown[] = []
   const res = await fetch(url, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    signal: AbortSignal.timeout(4500),
+    signal: AbortSignal.timeout(10000),
   });
   const json = await res.json().catch(() => null);
   if (json?.error) throw new RpcError(json.error.message, json.error.code, json.error.data);
