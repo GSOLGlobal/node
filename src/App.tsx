@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PRESETS } from './rpc';
 import { useNode } from './useNode';
+import Wallet from './Wallet';
 
 const load = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
@@ -90,6 +91,7 @@ export default function App() {
       <div className="card flex flex-wrap items-center justify-between gap-2">
         <code className="break-all text-sm text-cy">{fullUrl}</code><Copy text={fullUrl} label="Copy RPC" />
       </div>
+      {tab === 'Dashboard' && <Wallet url={url} />}
       {d && !d.online && <p role="alert" className="card border-red-500 text-red-300">Cannot reach this RPC. Check the URL. If the browser blocks it (CORS), use a CORS proxy (see README) in Settings.</p>}
 
       {tab === 'Dashboard' && <main className="space-y-3">
