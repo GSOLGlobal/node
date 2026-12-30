@@ -51,7 +51,7 @@ export default function App() {
   const [error, setError] = useState('');
   const { data: d, logs, busy, refresh } = useNode(url);
   const e = d?.epoch;
-  const pct = e ? (e.slotIndex / e.slotsInEpoch) * 100 : 0;
+  const pct = e?.slotsInEpoch && e.slotIndex !== undefined ? (e.slotIndex / e.slotsInEpoch) * 100 : undefined;
   const lag = d?.processed !== undefined && d.finalized !== undefined ? d.processed - d.finalized : undefined;
   const fullUrl = new URL(url, location.origin).href;
 
@@ -94,8 +94,8 @@ export default function App() {
 
       {tab === 'Dashboard' && <main className="space-y-3">
         <div className="card">
-          <div className="flex justify-between font-head"><span>Epoch {num(e?.epoch)}</span><span>{e ? `${pct.toFixed(2)}%` : '—'}</span></div>
-          <div className="my-2 h-4 bg-ink"><div className="h-full bg-gradient-to-r from-vio to-cy" style={{ width: `${pct}%` }} /></div>
+          <div className="flex justify-between font-head"><span>Epoch {num(e?.epoch)}</span><span>{pct === undefined ? '—' : `${pct.toFixed(2)}%`}</span></div>
+          <div className="my-2 h-4 bg-ink"><div className="h-full bg-gradient-to-r from-vio to-cy" style={{ width: `${pct ?? 0}%` }} /></div>
           <p className="text-xs text-slate-400">Slot {num(e?.slotIndex)} of {num(e?.slotsInEpoch)}</p>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
