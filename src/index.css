@@ -1,0 +1,7 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-ink text-slate-200 antialiased;}
+@layer components{
+ .card{@apply rounded-lg border border-vio/30 bg-panel p-4;}
+ .btn{@apply rounded border border-cy/50 px-3 py-2 text-sm text-cy hover:bg-cy/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cy disabled:opacity-40;}
+ .field{@apply w-full rounded border border-vio/40 bg-ink px-3 py-2 text-sm;}
+}
