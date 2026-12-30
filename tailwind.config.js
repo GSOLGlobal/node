@@ -1,0 +1,1 @@
+export default { content: ['./index.html','./src/**/*.{ts,tsx}'], theme: { extend: { colors: { vio: '#9945ff', cy: '#00f0ff', ink: '#05030a', panel: '#100a1f' }, fontFamily: { head: ['Chakra Petch','sans-serif'] } } }, plugins: [] };
