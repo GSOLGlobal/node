@@ -30,6 +30,11 @@ export default function Bridge() {
         <p className="font-head text-xl" role="status">{status}</p>
         <p className="text-sm text-slate-400">Being deployed does not mean deposits or returns are open.</p>
       </div>
+      <div className="card space-y-2 text-sm">
+        <h2 className="font-head">Bridge SOLC</h2>
+        <p>Deposits and returns are handled on the official site. Check that the address bar shows solanaclassic.io before connecting your wallet.</p>
+        <a className="btn inline-block" href="https://solanaclassic.io/bridge" target="_blank" rel="noopener noreferrer">Open official bridge</a>
+      </div>
       <dl className="card space-y-3 text-sm">
         {IDS.map(([name, id]) => <div key={id}><dt className="text-slate-400">{name}</dt><dd className="break-all">{id}</dd></div>)}
       </dl>
