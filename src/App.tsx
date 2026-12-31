@@ -36,7 +36,7 @@ function Copy({ text, label }: { text: string; label: string }) {
   }}>{msg || label}</button>;
 }
 const Card = ({ title, value, note }: { title: string; value: string; note?: string }) => (
-  <div className="card min-w-0">
+  value === '—' ? null : <div className="card min-w-0">
     <p className="text-sm text-slate-400">{title}</p>
     <p className="truncate font-head text-2xl text-white" title={value}>{value}</p>
     {note && <p className="text-xs text-slate-500">{note}</p>}
@@ -95,11 +95,11 @@ export default function App() {
       {d && !d.online && <p role="alert" className="card border-red-500 text-red-300">Cannot reach this RPC. Check the URL. If the browser blocks it (CORS), use a CORS proxy (see README) in Settings.</p>}
 
       {tab === 'Dashboard' && <main className="space-y-3">
-        <div className="card">
+        {e?.epoch !== undefined && <div className="card">
           <div className="flex justify-between font-head"><span>Epoch {num(e?.epoch)}</span><span>{pct === undefined ? '—' : `${pct.toFixed(2)}%`}</span></div>
           <div className="my-2 h-4 bg-ink"><div className="h-full bg-gradient-to-r from-vio to-cy" style={{ width: `${pct ?? 0}%` }} /></div>
           <p className="text-xs text-slate-400">Slot {num(e?.slotIndex)} of {num(e?.slotsInEpoch)}</p>
-        </div>
+        </div>}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Card title="Current slot" value={num(e?.absoluteSlot)} />
           <Card title="Block height" value={num(e?.blockHeight)} />
@@ -110,14 +110,15 @@ export default function App() {
           <Card title="Active validators" value={num(d?.validators?.current.length)} />
           <Card title="Delinquent" value={num(d?.validators?.delinquent.length)} />
         </div>
-        <div className="card overflow-x-auto">
+        {!!d?.validators?.current.length && <div className="card overflow-x-auto">
           <h2 className="font-head">Top validators by stake</h2>
           {d?.validators?.current.length ? <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="text-slate-400"><tr><th className="py-2">Vote account</th><th>Stake (SOLC)</th><th>Commission</th><th>Last vote</th></tr></thead>
             <tbody>{[...d.validators.current].sort((a, b) => b.activatedStake - a.activatedStake).slice(0, 10).map((v) =>
               <tr key={v.votePubkey} className="border-t border-vio/20"><td className="py-1" title={v.nodePubkey}>{v.votePubkey.slice(0, 6)}…{v.votePubkey.slice(-6)}</td><td>{num(v.activatedStake / 1e9)}</td><td>{v.commission}%</td><td>{num(v.lastVote)}</td></tr>)}</tbody>
           </table> : <p className="text-sm text-slate-400">No validator data from this RPC yet.</p>}
-        </div>
+        </div>}
+        {d?.online && (!e?.epoch || d.tps === undefined || !d.validators) && <p className="text-sm text-slate-400">Some statistics are not offered by this RPC.</p>}
         <form className="card flex flex-wrap gap-2" onSubmit={(ev) => { ev.preventDefault(); openExplorer(); }}>
           <input className="field flex-1" value={query} onChange={(ev) => setQuery(ev.target.value)} placeholder="Address or signature (copied for pasting)" />
           <button className="btn">Open explorer</button>
@@ -130,7 +131,7 @@ export default function App() {
           <Card title="Processed vs finalized" value={lag === undefined ? '—' : `${num(Math.max(0, lag))} slots`} note="Small gap is normal" />
           <Card title="Sync (getHealth)" value={d?.health === 'Healthy' ? 'In sync' : d?.health ?? '—'} />
         </div>
-        <div className="card break-all text-sm"><p>Identity: {d?.identity ?? '—'}</p><p>Genesis: {d?.genesis ?? '—'}</p></div>
+        <div className="card break-all text-sm">{d?.identity && <p>Identity: {d.identity}</p>}<p>Genesis: {d?.genesis ?? '—'}</p></div>
         <div className="card"><h2 className="font-head">Connection log</h2>
           <ul className="max-h-60 overflow-auto text-xs">{logs.map((l, i) => <li key={i} className={l.ok ? 'text-slate-300' : 'text-red-300'}>{l.time} {l.text}</li>)}</ul></div>
         <div className="card space-y-2"><div className="flex justify-between"><h2 className="font-head">Node setup guide</h2><Copy text={GUIDE} label="Copy guide" /></div>
