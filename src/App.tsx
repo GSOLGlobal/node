@@ -137,7 +137,17 @@ export default function App() {
         <p className="text-xs text-slate-400">This app is read-only. It never asks for private keys or seed phrases.</p>
       </main>}
 
-      <footer className="py-4 text-center text-sm text-slate-500">Built for the Solana Classic Community.</footer>
+      <footer className="space-y-3 py-4 text-center text-sm text-slate-500">
+        <nav aria-label="Official Solana Classic links" className="flex flex-wrap justify-center gap-2">
+          <a className="btn" href="https://solanaclassic.io/" target="_blank" rel="noopener noreferrer">Website</a>
+          <a className="btn" href="https://solanaclassic.io/docs" target="_blank" rel="noopener noreferrer">Docs</a>
+          <a className="btn" href="https://solanaclassic.io/explorer" target="_blank" rel="noopener noreferrer">Explorer</a>
+          <a className="btn" href="https://solanaclassic.io/markets" target="_blank" rel="noopener noreferrer">Markets</a>
+          <a className="btn" href="https://github.com/solanaclassic-fndn/solana-classic/tree/main/wallet/src" target="_blank" rel="noopener noreferrer">Wallet source</a>
+          <a className="btn" href="https://github.com/solanaclassic-fndn/solana-classic/tree/main/tools/operator" target="_blank" rel="noopener noreferrer">Node tools</a>
+        </nav>
+        <p>Built for the Solana Classic Community.</p>
+      </footer>
     </div>
   );
 }
