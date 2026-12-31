@@ -3,6 +3,7 @@ import { PRESETS } from './rpc';
 import { useNode } from './useNode';
 import Wallet from './Wallet';
 import Diagnose from './Diagnose';
+import Bridge from './Bridge';
 
 const load = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
@@ -44,7 +45,7 @@ export default function App() {
   const [url, setUrl] = useState(() => load('rpc', import.meta.env.VITE_RPC_URL || PRESETS.Mainnet));
   const [draft, setDraft] = useState(url);
   const [explorer, setExplorer] = useState(() => load('explorer', 'https://solanaclassic.io/explorer'));
-  const [tab, setTab] = useState<'Dashboard' | 'Node' | 'Settings'>('Dashboard');
+  const [tab, setTab] = useState<'Dashboard' | 'Node' | 'Bridge' | 'Settings'>('Dashboard');
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const { data: d, logs, busy, refresh } = useNode(url);
@@ -80,8 +81,8 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="flex gap-2">
-        {(['Dashboard', 'Node', 'Settings'] as const).map((t) =>
+      <nav className="flex flex-wrap gap-2">
+        {(['Dashboard', 'Node', 'Bridge', 'Settings'] as const).map((t) =>
           <button key={t} onClick={() => setTab(t)} aria-current={tab === t} className={`rounded px-4 py-2 font-head ${tab === t ? 'bg-vio text-white' : 'text-slate-400'}`}>{t}</button>)}
       </nav>
 
@@ -135,6 +136,8 @@ export default function App() {
         <div className="card space-y-2"><div className="flex justify-between"><h2 className="font-head">Node setup guide</h2><Copy text={GUIDE} label="Copy guide" /></div>
           <pre className="overflow-x-auto text-xs text-slate-300">{GUIDE}</pre></div>
       </main>}
+
+      {tab === 'Bridge' && <Bridge />}
 
       {tab === 'Settings' && <main className="card space-y-3">
         <div className="flex flex-wrap gap-2">{Object.entries(PRESETS).map(([n, v]) => <button key={n} className="btn" onClick={() => connect(v)}>{n}</button>)}</div>
