@@ -2,31 +2,20 @@ import { useState } from 'react';
 import { PRESETS } from './rpc';
 import { useNode } from './useNode';
 import Wallet from './Wallet';
+import Diagnose from './Diagnose';
 
 const load = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 const num = (v?: number, digits = 0) => v === undefined ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: digits });
 
-const GUIDE = `# Solana Classic RPC node (Ubuntu 22.04+)
-# Replace every <...> with values from the OFFICIAL Solana Classic team.
-# Hardware depends on the network; confirm requirements first.
-# 1. Install the official Solana Classic validator release, then:
-solana-keygen new -o ~/validator-identity.json   # keep this file private
-solana config set --url https://solanaclassic.io/rpc
-# 2. Start a non-voting RPC node
-solana-validator \\
-  --identity ~/validator-identity.json \\
-  --entrypoint <ENTRYPOINT_HOST:PORT> \\
-  --expected-genesis-hash <GENESIS_HASH> \\
-  --known-validator <TRUSTED_VALIDATOR_PUBKEY> \\
-  --only-known-rpc \\
-  --ledger ~/ledger \\
-  --rpc-port 8899 --rpc-bind-address 127.0.0.1 --private-rpc \\
-  --no-voting --limit-ledger-size \\
-  --log ~/validator.log
-# 3. Verify
-solana catchup --our-localhost
-curl http://127.0.0.1:8899 -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}'`;
+const GUIDE = `# Official repository (client, wallet, operator tools)
+# It does NOT include a validator program. Ask the Solana Classic team
+# before running a node. Python 3.10+ is enough for the tools below.
+git clone https://github.com/solanaclassic-fndn/solana-classic.git
+cd solana-classic/tools/operator
+# Compare two nodes using the included sample data
+python3 -IBS classic-compare.py examples/left.json examples/right.json
+python3 -IBS -m unittest discover -s tests -v`;
 
 function Copy({ text, label }: { text: string; label: string }) {
   const [msg, setMsg] = useState('');
@@ -92,6 +81,7 @@ export default function App() {
         <code className="break-all text-sm text-cy">{fullUrl}</code><Copy text={fullUrl} label="Copy RPC" />
       </div>
       {tab === 'Dashboard' && <Wallet url={url} />}
+      {(tab === 'Node' || (d && !d.online)) && <Diagnose key={url} url={url} onReset={connect} />}
       {d && !d.online && <p role="alert" className="card border-red-500 text-red-300">Cannot reach this RPC. Check the URL. If the browser blocks it (CORS), use a CORS proxy (see README) in Settings.</p>}
 
       {tab === 'Dashboard' && <main className="space-y-3">

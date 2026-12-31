@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { rpc } from './rpc';
+import { PRESETS, rpc } from './rpc';
 
 // Read-only: asks for the public address only. Never signs, never sees keys.
 type Found = { name: string; connect: () => Promise<string> };
@@ -33,20 +33,26 @@ export default function Wallet({ url }: { url: string }) {
   const [address, setAddress] = useState('');
   const [manual, setManual] = useState('');
   const [wallets, setWallets] = useState<Found[]>();
-  const [balance, setBalance] = useState('—');
+  const [rows, setRows] = useState<Record<string, string>>({});
+  const [tick, setTick] = useState(0);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setBalance('—');
+    setRows({});
     if (!address) return;
     let live = true;
-    const load = () => rpc<{ value: number }>(url, 'getBalance', [address])
-      .then((r) => { if (live) { setBalance(`${(r.value / 1e9).toLocaleString('en-US', { maximumFractionDigits: 9 })} SOLC`); setError(''); } })
-      .catch((e: Error) => { if (live) setError(`Balance unavailable: ${e.message}`); });
+    const nets: [string, string][] = [['Mainnet', PRESETS.Mainnet], ['Devnet (test, no value)', PRESETS.Devnet]];
+    if (url !== PRESETS.Mainnet && url !== PRESETS.Devnet) nets.push(['Selected RPC', url]);
+    const load = () => nets.forEach(([name, endpoint]) => {
+      rpc<{ value: number }>(endpoint, 'getBalance', [address])
+        .then((r) => `${(r.value / 1e9).toLocaleString('en-US', { maximumFractionDigits: 9 })} SOLC`)
+        .catch((e: Error) => `not detected (${e.message})`)
+        .then((text) => { if (live) setRows((old) => ({ ...old, [name]: text })); });
+    });
     load();
-    const t = setInterval(load, 15000);
+    const t = setInterval(load, 30000);
     return () => { live = false; clearInterval(t); };
-  }, [address, url]);
+  }, [address, url, tick]);
 
   const connect = async (w: Found) => {
     try { setError(''); const a = await w.connect(); if (!a) throw new Error('No account returned'); setAddress(a); setWallets(undefined); }
@@ -63,7 +69,9 @@ export default function Wallet({ url }: { url: string }) {
       <h2 className="font-head">SOLC wallet</h2>
       {address ? <>
         <p className="break-all text-sm text-cy">{address}</p>
-        <p className="font-head text-2xl">{balance}</p>
+        {Object.keys(rows).length === 0 && <p className="text-sm text-slate-400">Checking balance</p>}
+        {Object.entries(rows).map(([name, text]) => <p key={name} className="break-words"><span className="text-sm text-slate-400">{name}: </span><span className="font-head">{text}</span></p>)}
+        <button className="btn mr-2" onClick={() => setTick((n) => n + 1)}>Check again</button>
         <button className="btn" onClick={() => { setAddress(''); setError(''); }}>Disconnect</button>
       </> : <>
         <button className="btn" onClick={() => setWallets(discover())}>Connect wallet</button>
