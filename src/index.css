@@ -1,7 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap');
 @tailwind base;@tailwind components;@tailwind utilities;
-body{@apply bg-ink text-slate-200 antialiased;}
+
 @layer components{
- .card{@apply rounded-lg border border-vio/30 bg-panel p-4;}
- .btn{@apply rounded border border-cy/50 px-3 py-2 text-sm text-cy hover:bg-cy/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cy disabled:opacity-40;}
- .field{@apply w-full rounded border border-vio/40 bg-ink px-3 py-2 text-sm;}
+ .card{@apply rounded-lg border p-5;}
+ .btn{@apply rounded-md border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 disabled:opacity-50;}
+ .field{@apply w-full rounded-md border px-4 py-3 text-sm;}
 }
+
+/* Classic theme: cream paper, deep green, serif headings. */
+:root{--ink:#112f27;--paper:#faf9f5;--panel:#f2f3ec;--edge:#d2d8cf;--accent:#1b503d;--muted:#526159;--error:#9a332c;color-scheme:light;}
+body{background:var(--paper);color:var(--ink);font-family:Geist,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+.font-head,h1,h2{font-family:'Times New Roman',Times,serif!important;}
+h1{background:none!important;color:var(--ink)!important;font-weight:400!important;font-size:2.4rem!important;line-height:1.1;}
+h2{font-size:1.35rem;}
+header,[class*="border-vio"]{border-color:var(--edge)!important;}
+.card{background:var(--panel);border-color:var(--edge);}
+.btn{background:var(--paper);border-color:#bcc8bc;color:var(--ink);}
+.btn:enabled:hover,a.btn:hover{background:#e8eee6;border-color:#7a9784;}
+.field{background:#fffefa;border-color:#bcc8bc;color:var(--ink);}
+.text-white,.text-slate-200,.text-slate-300{color:var(--ink)!important;}
+.text-slate-400,.text-slate-500{color:var(--muted)!important;}
+.text-cy,.text-vio{color:var(--accent)!important;}
+.text-red-300{color:var(--error)!important;}
+.bg-ink{background:#e3e7df!important;}
+.bg-gradient-to-r:not(h1){background:var(--accent)!important;}
+.bg-cy{background:#2f8f5b!important;}
+.bg-vio{background:var(--accent)!important;}
+nav [aria-current="true"]{color:#fffefb!important;}
