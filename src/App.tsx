@@ -8,14 +8,22 @@ const load = (k: string, d: string) => { try { return localStorage.getItem(k) ||
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 const num = (v?: number, digits = 0) => v === undefined ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: digits });
 
-const GUIDE = `# Official repository (client, wallet, operator tools)
-# It does NOT include a validator program. Ask the Solana Classic team
-# before running a node. Python 3.10+ is enough for the tools below.
+const GUIDE = `# Official read-only operator tools (Python 3.10+, Linux or macOS)
+# These do NOT start a node. Peering and voting need separate approval.
 git clone https://github.com/solanaclassic-fndn/solana-classic.git
 cd solana-classic/tools/operator
-# Compare two nodes using the included sample data
+
+# 1. Follow a public vote (contacts solanaclassic.io)
+python3 -IBS classic-check.py observe
+
+# 2. Screen a host (x86-64 Linux with cgroup v2)
+python3 -IBS classic-check.py host .
+
+# 3. Offline comparison using synthetic sample data
 python3 -IBS classic-compare.py examples/left.json examples/right.json
-python3 -IBS -m unittest discover -s tests -v`;
+
+# Network parameters: https://solanaclassic.io/validator/network.json
+# Operator docs: https://solanaclassic.io/docs#validators`;
 
 function Copy({ text, label }: { text: string; label: string }) {
   const [msg, setMsg] = useState('');
