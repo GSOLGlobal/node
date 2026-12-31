@@ -80,7 +80,7 @@ export default function App() {
       <div className="card flex flex-wrap items-center justify-between gap-2">
         <code className="break-all text-sm text-cy">{fullUrl}</code><Copy text={fullUrl} label="Copy RPC" />
       </div>
-      {tab === 'Dashboard' && <Wallet url={url} />}
+      <div hidden={tab !== 'Dashboard'}><Wallet url={url} /></div>
       {(tab === 'Node' || (d && !d.online)) && <Diagnose key={url} url={url} onReset={connect} />}
       {d && !d.online && <p role="alert" className="card border-red-500 text-red-300">Cannot reach this RPC. Check the URL. If the browser blocks it (CORS), use a CORS proxy (see README) in Settings.</p>}
 
